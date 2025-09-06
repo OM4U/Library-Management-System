@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Admin Panel</span>
+            </div>
+            <ul class="nav-links">
+                <li>
+                    <a href="#" class="active" data-page="dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="add-student">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add Student</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="manage-students">
+                        <i class="fas fa-users"></i>
+                        <span>Manage Students</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="seating">
+                        <i class="fas fa-chair"></i>
+                        <span>Seating View</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="expenses">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Manage Expenses</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="alerts">
+                        <i class="fas fa-bell"></i>
+                        <span>Alerts</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="student-payments">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Student Payments</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Dashboard Overview Section -->
+            <div class="page" id="dashboard" style="display: block;">
+                <h2>Dashboard Overview</h2>
+                
+                <!-- Statistics Cards -->
+                <div class="stats-container">
+                    <div class="stat-card clickable" onclick="navigateToPage('manage-students')">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>Total Students</h3>
+                            <p class="stat-number">156</p>
+                            <span class="stat-change positive">+12% <i class="fas fa-arrow-up"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card clickable" onclick="navigateToPage('seating')">
+                        <div class="stat-icon">
+                            <i class="fas fa-chair"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>Available Seats</h3>
+                            <p class="stat-number">15</p>
+                            <span class="stat-change negative">-5% <i class="fas fa-arrow-down"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>Monthly Revenue</h3>
+                            <p class="stat-number">₹78,500</p>
+                            <span class="stat-change positive">+8% <i class="fas fa-arrow-up"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card clickable" onclick="showPendingPayments()">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3>Pending Payments</h3>
+                            <p class="stat-number">12</p>
+                            <span class="stat-text">Due this week</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h3>Revenue Overview</h3>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Student Timing Distribution</h3>
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="recent-activity">
+                    <div class="activity-header">
+                        <h3>Recent Activity</h3>
+                        <div class="activity-actions">
+                            <button class="btn-icon" id="downloadActivity" title="Download Activities">
+                                <i class="fas fa-ellipsis-v"></i>
+                                <div class="dropdown-content">
+                                    <a href="#" onclick="downloadActivityCSV()">
+                                        <i class="fas fa-download"></i> Download CSV
+                                    </a>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="activity-list scrollable">
+                        <!-- Activities will be loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Student Section -->
+            <div class="page" id="add-student">
+                <h2>Add New Student</h2>
+                <form class="student-form" onsubmit="handleAddStudent(event)">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea name="address" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email ID</label>
+                            <input type="email" name="email" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Timing Preference</label>
+                        <select name="timing" required>
+                            <option value="">Select Timing</option>
+                            <option value="Full Time">Full Time</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Evening">Evening</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Amount</label>
+                        <input type="number" name="payment" required>
+                    </div>
+                    
+                    <!-- Update the Add Student form -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Seat Selection</label>
+                            <select name="seat" required id="availableSeats">
+                                <option value="">Select Seat</option>
+                                <!-- Will be populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Joining</label>
+                            <input type="date" name="joinDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Status</label>
+                        <select name="paymentStatus" required>
+                            <option value="">Select Status</option>
+                            <option value="paid">Paid</option>
+                            <option value="unpaid">Unpaid</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn">Add Student</button>
+                </form>
+            </div>
+
+            <!-- Manage Students Section -->
+            <div class="page" id="manage-students">
+                <div class="page-header">
+                    <h2>Manage Students</h2>
+                    <div class="page-actions">
+                        <button class="download-btn" onclick="downloadStudentsData()">
+                            <i class="fas fa-download"></i>
+                            Export Data
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-section">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search students..." id="studentSearch" oninput="handleSearch(event)">
+                    </div>
+                    
+                    <div class="filter-options">
+                        <select id="timingFilter" onchange="filterStudents()">
+                            <option value="all">All Timings</option>
+                            <option value="Full Time">Full Time</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Evening">Evening</option>
+                        </select>
+                        
+                        <select id="paymentFilter" onchange="filterStudents()">
+                            <option value="all">Payment Status</option>
+                            <option value="paid">Paid</option>
+                            <option value="pending">Pending</option>
+                        </select>
+
+                        <select id="sortBy" onchange="sortStudents()">
+                            <option value="name">Sort by Name</option>
+                            <option value="date">Sort by Join Date</option>
+                            <option value="seat">Sort by Seat No</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" id="selectAll" onclick="toggleSelectAll()">
+                                </th>
+                                <th>Name</th>
+                                <th>Seat No.</th>
+                                <th>Timing</th>
+                                <th>Contact</th>
+                                <th>Join Date</th>
+                                <th>Payment Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- Sample Student Row -->
+                            <tr>
+                                <td>
+                                    <input type="checkbox" class="student-select">
+                                </td>
+                                <td>
+                                    <div class="student-name">
+                                        <img src="https://ui-avatars.com/api/?name=John+Doe" alt="Student" class="student-avatar">
+                                        <div class="student-info">
+                                            <span class="name">John Doe</span>
+                                            <span class="email">john@example.com</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>A-12</td>
+                                <td>
+                                    <span class="badge full-time">Full Time</span>
+                                </td>
+                                <td>
+                                    <div class="contact-info">
+                                        <span>+91 9876543210</span>
+                                        <button class="btn-icon" onclick="copyContact(this)" title="Copy">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td>Sept 1, 2025</td>
+                                <td>
+                                    <span class="badge payment-paid">Paid</span>
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <button class="btn-icon" onclick="editStudent(this)" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn-icon" onclick="viewDetails(this)" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <div class="action-dropdown">
+                                            <button class="btn-icon" onclick="toggleDropdown(this)" title="More">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <div class="dropdown-content">
+                                                <a href="#" onclick="managePayments(this)">
+                                                    <i class="fas fa-money-bill"></i> Manage Payments
+                                                </a>
+                                                <a href="#" onclick="changeSeat(this)">
+                                                    <i class="fas fa-chair"></i> Change Seat
+                                                </a>
+                                                <a href="#" onclick="changeTime(this)">
+                                                    <i class="fas fa-clock"></i> Change Timing
+                                                </a>
+                                                <a href="#" onclick="downloadDetails(this)">
+                                                    <i class="fas fa-download"></i> Download Details
+                                                </a>
+                                                <a href="#" class="text-danger" onclick="removeStudent(this)">
+                                                    <i class="fas fa-trash"></i> Remove Student
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <span class="pagination-info">Showing 1-10 of 156 students</span>
+                    <div class="pagination-controls">
+                        <button class="btn-page" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="btn-page active">1</button>
+                        <button class="btn-page">2</button>
+                        <button class="btn-page">3</button>
+                        <span class="pagination-dots">...</span>
+                        <button class="btn-page">16</button>
+                        <button class="btn-page">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <select class="pagination-size">
+                        <option value="10">10 per page</option>
+                        <option value="25">25 per page</option>
+                        <option value="50">50 per page</option>
+                        <option value="100">100 per page</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Seating View Section -->
+            <div class="page" id="seating">
+                <div class="seating-header">
+                    <h2>Seating Arrangement</h2>
+                    <button class="btn" onclick="downloadSeatingInfo()">
+                        <i class="fas fa-download"></i> Download Seating Info
+                    </button>
+                </div>
+                <div class="seating-legend">
+                    <span><i class="fas fa-square full"></i> Full Time</span>
+                    <span><i class="fas fa-square morning"></i> Morning</span>
+                    <span><i class="fas fa-square evening"></i> Evening</span>
+                    <span><i class="fas fa-square empty"></i> Available</span>
+                </div>
+                <div class="seating-container">
+                    <!-- Seats will be generated dynamically -->
+                </div>
+            </div>
+
+            <!-- Manage Expenses Section -->
+            <div class="page" id="expenses">
+                <h2>Manage Expenses</h2>
+                <div class="expenses-summary">
+                    <div class="expense-card">
+                        <div class="expense-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="expense-details">
+                            <h3>Total Revenue</h3>
+                            <p class="amount">₹50,000</p>
+                            <span class="trend positive">
+                                <i class="fas fa-arrow-up"></i> 8.5%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="expense-card">
+                        <div class="expense-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="expense-details">
+                            <h3>Monthly Expenses</h3>
+                            <p class="amount">₹20,000</p>
+                            <span class="trend negative">
+                                <i class="fas fa-arrow-down"></i> 2.3%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="expense-card">
+                        <div class="expense-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="expense-details">
+                            <h3>Net Profit</h3>
+                            <p class="amount">₹30,000</p>
+                            <span class="trend positive">
+                                <i class="fas fa-arrow-up"></i> 12.7%
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="expense-management-container">
+                    <!-- Add New Expense Form -->
+                    <div class="add-expense-section">
+                        <h3><i class="fas fa-plus-circle"></i> Add New Expense</h3>
+                        <form class="expense-form">
+                            <div class="form-group">
+                                <label><i class="fas fa-file-alt"></i> Description</label>
+                                <input type="text" placeholder="Enter expense description" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label><i class="fas fa-rupee-sign"></i> Amount</label>
+                                    <input type="number" placeholder="Enter amount" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-calendar"></i> Date</label>
+                                    <input type="date" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-tags"></i> Category</label>
+                                <select required>
+                                    <option value="">Select Category</option>
+                                    <option value="utilities">Utilities</option>
+                                    <option value="maintenance">Maintenance</option>
+                                    <option value="supplies">Supplies</option>
+                                    <option value="salary">Salary</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-plus"></i> Add Expense
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Recent Expenses List -->
+                    <div class="recent-expenses">
+                        <div class="expenses-header">
+                            <h3><i class="fas fa-history"></i> Recent Expenses</h3>
+                            <button class="btn" onclick="downloadExpenses()">
+                                <i class="fas fa-download"></i> Download Report
+                            </button>
+                        </div>
+                        <div class="expenses-list">
+                            <!-- Update expense item template -->
+                            <div class="expense-item">
+                                <!-- Existing content -->
+                                <div class="expense-item-actions">
+                                    <button class="btn-icon" onclick="editExpense(this)" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-icon" title="Delete">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense Analytics Chart -->
+                <div class="expense-analytics">
+                    <h3><i class="fas fa-chart-pie"></i> Expense Analytics</h3>
+                    <div class="chart-container">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            <div class="page" id="alerts">
+                <h2>Payment Alerts</h2>
+                <div class="alerts-container">
+                    <div class="alert warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div class="alert-content">
+                            <h4>Payment Due - John Doe</h4>
+                            <p>Payment pending for 25 days. Due date: 30/09/2025</p>
+                        </div>
+                        <button class="btn-icon"><i class="fas fa-times"></i></button>
+                    </div>
+                    <!-- More alerts -->
+                </div>
+            </div>
+
+            <!-- Student Payments Section -->
+            <div class="page" id="student-payments">
+                <div class="page-header">
+                    <h2>Student Payments</h2>
+                    <div class="header-actions">
+                        <button class="btn primary" onclick="showAddPayment()">
+                            <i class="fas fa-plus"></i> Record Payment
+                        </button>
+                        <button class="download-btn" onclick="downloadPaymentReport()">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="payments-dashboard">
+                    <div class="payment-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Total Collections</h3>
+                                <p class="stat-number">₹3,45,000</p>
+                                <span class="trend positive">+12% <i class="fas fa-arrow-up"></i></span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Pending Payments</h3>
+                                <p class="stat-number">₹52,000</p>
+                                <span class="stat-text">12 Students</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>This Month</h3>
+                                <p class="stat-number">₹85,000</p>
+                                <span class="trend positive">+5% <i class="fas fa-arrow-up"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="payments-filter-section">
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search by student name or ID...">
+                        </div>
+                        <div class="filter-options">
+                            <select class="filter-select">
+                                <option value="all">All Payments</option>
+                                <option value="pending">Pending</option>
+                                <option value="completed">Completed</option>
+                                <option value="overdue">Overdue</option>
+                            </select>
+                            <select class="filter-select">
+                                <option value="all-time">All Time</option>
+                                <option value="this-month">This Month</option>
+                                <option value="last-month">Last Month</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                            <button class="btn outline" onclick="showFilters()">
+                                <i class="fas fa-filter"></i> More Filters
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="payments-table-container">
+                        <table class="payments-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Payment ID</th>
+                                    <th>Due Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Payment Mode</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Sample Payment Row -->
+                                <tr>
+                                    <td>
+                                        <div class="student-info">
+                                            <img src="https://ui-avatars.com/api/?name=John+Doe" alt="Student" class="student-avatar">
+                                            <div class="student-details">
+                                                <span class="name">John Doe</span>
+                                                <span class="id">ID: ST2025001</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>PAY-001</td>
+                                    <td>
+                                        <div class="due-date">
+                                            <span>Sept 15, 2025</span>
+                                            <span class="days-left warning">9 days left</span>
+                                        </div>
+                                    </td>
+                                    <td>₹5,000</td>
+                                    <td>
+                                        <span class="status-badge pending">Pending</span>
+                                    </td>
+                                    <td>UPI</td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <button class="btn-icon" onclick="recordPayment(this)" title="Record Payment">
+                                                <i class="fas fa-check-circle"></i>
+                                            </button>
+                                            <button class="btn-icon" onclick="sendReminder(this)" title="Send Reminder">
+                                                <i class="fas fa-bell"></i>
+                                            </button>
+                                            <div class="action-dropdown">
+                                                <button class="btn-icon" onclick="toggleDropdown(this)">
+                                                    <i class="fas fa-ellipsis-v"></i>
+                                                </button>
+                                                <div class="dropdown-content">
+                                                    <a href="#" onclick="viewHistory(this)">
+                                                        <i class="fas fa-history"></i> Payment History
+                                                    </a>
+                                                    <a href="#" onclick="generateReceipt(this)">
+                                                        <i class="fas fa-file-invoice"></i> Generate Receipt
+                                                    </a>
+                                                    <a href="#" onclick="adjustPayment(this)">
+                                                        <i class="fas fa-edit"></i> Adjust Payment
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- Add more payment rows as needed -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination">
+                        <span class="pagination-info">Showing 1-10 of 45 payments</span>
+                        <div class="pagination-controls">
+                            <button class="btn-page" disabled><i class="fas fa-chevron-left"></i></button>
+                            <button class="btn-page active">1</button>
+                            <button class="btn-page">2</button>
+                            <button class="btn-page">3</button>
+                            <span>...</span>
+                            <button class="btn-page">5</button>
+                            <button class="btn-page"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Payments Modal -->
+    <div id="pendingPaymentsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Pending Payments</h2>
+                <button class="btn-icon close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="pending-payments-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Seat No.</th>
+                            <th>Timing</th>
+                            <th>Contact</th>
+                            <th>Due Amount</th>
+                            <th>Due Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Will be populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Seat Details Modal -->
+    <div id="seatDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Seat Information</h2>
+                <button class="btn-icon close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="seat-tabs">
+                    <button class="tab-btn active" data-tab="details">Full Details</button>
+                    <button class="tab-btn" data-tab="payments">Payments</button>
+                </div>
+                <div class="tab-content">
+                    <div id="details" class="tab-pane active">
+                        <!-- Student details will be loaded here -->
+                    </div>
+                    <div id="payments" class="tab-pane">
+                        <!-- Payment history will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn" onclick="downloadStudentInfo()">
+                        <i class="fas fa-download"></i> Download Information
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Details Modal -->
+    <div class="modal" id="studentDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Student Details</h3>
+                <button class="btn-icon close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="student-profile">
+                    <div class="profile-header">
+                        <img src="https://ui-avatars.com/api/?name=John+Doe" alt="Student" class="profile-avatar">
+                        <div class="profile-info">
+                            <h4>John Doe</h4>
+                            <span class="badge full-time">Full Time</span>
+                            <p>Joined: Sept 1, 2025</p>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-tabs">
+                        <button class="tab-btn active" data-tab="basic">Basic Info</button>
+                        <button class="tab-btn" data-tab="payments">Payments</button>
+                        <button class="tab-btn" data-tab="attendance">Attendance</button>
+                    </div>
+
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="basic">
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label>Email</label>
+                                    <p>john@example.com</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Phone</label>
+                                    <p>+91 9876543210</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Address</label>
+                                    <p>123 Main Street, City</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Seat No.</label>
+                                    <p>A-12</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane" id="payments">
+                            <div class="payment-history">
+                                <!-- Payment records will be loaded here -->
+                            </div>
+                        </div>
+
+                        <div class="tab-pane" id="attendance">
+                            <div class="attendance-calendar">
+                                <!-- Attendance calendar will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        const navLinks = document.querySelectorAll('.nav-links a');
+        const pages = document.querySelectorAll('.page');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetPage = link.dataset.page;
+                
+                // Update active link
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+
+                // Show target page
+                pages.forEach(page => {
+                    if (page.id === targetPage) {
+                        page.style.display = 'block';
+                    } else {
+                        page.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Show first page by default
+        pages[0].style.display = 'block';
+
+        // Function to navigate to a specific page
+        function navigateToPage(pageId) {
+            // Hide all pages
+            pages.forEach(page => page.style.display = 'none');
+            
+            // Show the target page
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.style.display = 'block';
+            }
+        }
+
+        // Function to show pending payments (could be a modal or a dedicated section)
+        function showPendingPayments() {
+            // Show the modal
+            const modal = document.getElementById('pendingPaymentsModal');
+            modal.style.display = 'block';
+
+            // TODO: Populate the table with actual pending payments data
+        }
+
+        // Close modal event
+        document.querySelectorAll('.close-modal').forEach(button => {
+            button.addEventListener('click', () => {
+                const modal = button.closest('.modal');
+                if (modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+
+        // Close modal on outside click
+        window.addEventListener('click', (e) => {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
